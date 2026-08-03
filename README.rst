@@ -1,72 +1,25 @@
-.. zephyr:code-sample:: openthread-shell
-   :name: OpenThread shell
-   :relevant-api: net_stats
-
-   Test Thread and IEEE 802.15.4 using the OpenThread shell.
-
 Overview
 ********
 
-This sample allows testing the Thread protocol and the underlying IEEE 802.15.4 drivers for various
-boards using the OpenThread shell.
+This will build a Zephyr image that turns an Seeed Xiao esp32c6 board (and perhaps other RISC-V based esp32 modules) into an OpenThread router. It assumes that there will be an external antenna connected to the board.
 
-Building and Running
-********************
+Building
+********
 
-Verify that the board and chip you are targeting provide IEEE 802.15.4 support.
+Build the image like this::
 
-There are configuration files for different boards and setups in the shell directory:
-
-- :file:`prj.conf`
-  Generic config file.
-
-- :file:`overlay-ot-rcp-host-nxp.conf`
-  This overlay config enables support of OpenThread RCP host running on NXP chips over IMU interface.
-
-Build shell application like this:
-
-.. zephyr-app-commands::
-   :zephyr-app: samples/net/openthread/shell
-   :board: <board to use>
-   :conf: <config file to use>
-   :goals: build
-   :compact:
-
-Example building for Nordic's nRF52840 DK.
-
-.. zephyr-app-commands::
-   :zephyr-app: samples/net/openthread/shell
-   :board: nrf52840dk/nrf52840
-   :conf: "prj.conf"
-   :goals: build
-   :compact:
-
-Example building for NXP's RW612 FRDM (RCP host).
-
-.. zephyr-app-commands::
-   :zephyr-app: samples/net/openthread/shell
-   :board: frdm_rw612
-   :gen-args: -DEXTRA_CONF_FILE="prj-ot-host.conf"
-   :goals: build
-   :compact:
-
-Example building for NXP's MCXW72 FRDM (host).
-
-.. zephyr-app-commands::
-   :zephyr-app: samples/net/openthread/shell
-   :board: frdm_mcxw72/mcxw727c
-   :gen-args: -DEXTRA_CONF_FILE="prj-ot-host.conf"
-   :goals: build
-   :compact:
+  west build -p always -b esp32c6_devkitc/esp32c6/hpcore . -- -DSNIPPET="espressif-flash-4M"
 
 
-Sample console interaction
-==========================
+Configuring to join your mesh
+=============================
 
-.. code-block:: console
+Go the command line prompt on your border router and run::
 
-   uart:~$ ot scan
-   | PAN  | MAC Address      | Ch | dBm | LQI |
-   +------+------------------+----+-----+-----+
-   | fe09 | abcdef1234567890 | 15 | -78 |  60 |
-   Done
+  sudo ot-ctl dataset active -x
+
+Paste the output of the previous command into this command run from the shell on your Seeed Xiao that's running the image from this repository::
+
+  ot dataset set active <output from -x command>
+  ot ifconfig up
+  ot thread start
